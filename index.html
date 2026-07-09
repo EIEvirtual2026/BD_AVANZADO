@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario - Base de Datos II</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f1a;
+            --bg-secondary: #111827;
+            --card: #1a2236;
+            --card-hover: #1f2a42;
+            --border: #2a3654;
+            --fg: #e8edf5;
+            --fg-muted: #8899b8;
+            --accent: #00e89d;
+            --accent-dim: rgba(0, 232, 157, 0.12);
+            --accent-glow: rgba(0, 232, 157, 0.3);
+            --error: #ff4d6a;
+            --error-dim: rgba(255, 77, 106, 0.12);
+            --warning: #ffb84d;
+            --warning-dim: rgba(255, 184, 77, 0.12);
+            --success: #00e89d;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 232, 157, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 232, 157, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+            animation: blobFloat 20s ease-in-out infinite alternate;
+        }
+
+        .bg-blob-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 232, 157, 0.15), transparent 70%);
+            top: -100px;
+            right: -100px;
+        }
+
+        .bg-blob-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 180, 230, 0.1), transparent 70%);
+            bottom: -50px;
+            left: -100px;
+            animation-delay: -10s;
+        }
+
+        @keyframes blobFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -20px) scale(1.1); }
+            100% { transform: translate(-20px, 30px) scale(0.95); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(0, 232, 157, 0.2);
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--fg), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.05rem;
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .progress-bar-container {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 15, 26, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            margin: 0 -20px 32px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+            color: var(--fg-muted);
+        }
+
+        .progress-info span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #00c4ff);
+            border-radius: 100px;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-glow);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .progress-fill.active::after {
+            opacity: 1;
+        }
+
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--border);
+            transition: background 0.3s;
+        }
+
+        .question-card.answered-correct::before {
+            background: var(--success);
+            box-shadow: 0 0 20px rgba(0, 232, 157, 0.3);
+        }
+
+        .question-card.answered-wrong::before {
+            background: var(--error);
+            box-shadow: 0 0 20px rgba(255, 77, 106, 0.3);
+        }
+
+        .question-card:hover {
+            border-color: rgba(0, 232, 157, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(0, 232, 157, 0.15);
+            border-radius: var(--radius-sm);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .question-category {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--fg-muted);
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .multi-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ff9f43;
+            background: rgba(255, 159, 67, 0.12);
+            border: 1px solid rgba(255, 159, 67, 0.2);
+            padding: 3px 9px;
+            border-radius: 4px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 500;
+            line-height: 1.7;
+            margin-bottom: 24px;
+            color: var(--fg);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            color: var(--fg);
+            line-height: 1.5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(0, 232, 157, 0.05));
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: rgba(0, 232, 157, 0.35);
+            transform: translateX(4px);
+        }
+
+        .option-btn:hover:not(.disabled)::before {
+            opacity: 1;
+        }
+
+        .option-btn .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--fg-muted);
+            transition: all 0.25s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-btn:hover:not(.disabled) .option-letter {
+            color: var(--accent);
+            border-color: rgba(0, 232, 157, 0.3);
+            background: var(--accent-dim);
+        }
+
+        .option-btn .option-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-btn.selected {
+            border-color: rgba(0, 232, 157, 0.5);
+            background: rgba(0, 232, 157, 0.06);
+        }
+
+        .option-btn.selected .option-letter {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: rgba(0, 232, 157, 0.08);
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            border-color: var(--success);
+            color: var(--bg);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--error);
+            background: var(--error-dim);
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--error);
+            border-color: var(--error);
+            color: #fff;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .option-btn.correct.disabled,
+        .option-btn.wrong.disabled {
+            opacity: 1;
+        }
+
+        .confirm-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px 24px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(0, 232, 157, 0.25);
+            border-radius: var(--radius-sm);
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .confirm-btn:hover {
+            background: rgba(0, 232, 157, 0.18);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .confirm-btn.show {
+            display: flex;
+        }
+
+        .confirm-btn.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin-top: 16px;
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            display: none;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct-feedback {
+            background: rgba(0, 232, 157, 0.08);
+            border: 1px solid rgba(0, 232, 157, 0.2);
+            color: #a0ffd8;
+        }
+
+        .feedback.wrong-feedback {
+            background: var(--error-dim);
+            border: 1px solid rgba(255, 77, 106, 0.2);
+            color: #ffb0be;
+        }
+
+        .feedback i {
+            margin-right: 8px;
+        }
+
+        .results-panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .results-panel.show {
+            display: block;
+        }
+
+        .results-score-circle {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 28px;
+            position: relative;
+        }
+
+        .results-score-circle svg {
+            transform: rotate(-90deg);
+            width: 160px;
+            height: 160px;
+        }
+
+        .results-score-circle .track {
+            fill: none;
+            stroke: var(--bg-secondary);
+            stroke-width: 8;
+        }
+
+        .results-score-circle .fill-circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 408;
+            stroke-dashoffset: 408;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .results-score-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .results-score-text .score-num {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .results-score-text .score-label {
+            font-size: 0.8rem;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .results-subtitle {
+            color: var(--fg-muted);
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+        }
+
+        .stat-box .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.75rem;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box.correct-stat .stat-value { color: var(--success); }
+        .stat-box.wrong-stat .stat-value { color: var(--error); }
+        .stat-box.skip-stat .stat-value { color: var(--warning); }
+
+        .btn-restart {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 232, 157, 0.3);
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 48px;
+            background: linear-gradient(135deg, var(--accent), #00c4ff);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .btn-submit:hover::before {
+            transform: translateX(100%);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 232, 157, 0.35);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.toast-warning {
+            border-color: rgba(255, 184, 77, 0.3);
+        }
+
+        .toast.toast-warning i {
+            color: var(--warning);
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px 14px 60px;
+            }
+
+            .question-card {
+                padding: 22px 18px;
+            }
+
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 0.88rem;
+            }
+
+            .results-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .stat-box {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .progress-bar-container {
+                margin: 0 -14px 24px;
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-badge">
+                <i class="fas fa-database"></i>
+                Base de Datos II
+            </div>
+            <h1>Cuestionario de Evaluacion</h1>
+            <p>Fundamentos teoricos, esquemas, modelos de datos y el modelo Entidad-Relacion</p>
+        </header>
+
+        <div class="progress-bar-container">
+            <div class="progress-info">
+                <span>Progreso del cuestionario</span>
+                <span id="progressText">0 / 50</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <main id="questionsContainer"></main>
+
+        <div class="submit-section" id="submitSection">
+            <button class="btn-submit" id="btnSubmit" onclick="finalizarCuestionario()">
+                <i class="fas fa-check-circle"></i>
+                Finalizar Cuestionario
+            </button>
+        </div>
+
+        <section class="results-panel" id="resultsPanel" aria-label="Resultados del cuestionario">
+            <div class="results-score-circle">
+                <svg viewBox="0 0 140 140">
+                    <circle class="track" cx="70" cy="70" r="65"></circle>
+                    <circle class="fill-circle" id="scoreCircle" cx="70" cy="70" r="65"></circle>
+                </svg>
+                <div class="results-score-text">
+                    <span class="score-num" id="scoreNum">0%</span>
+                    <span class="score-label">Puntaje</span>
+                </div>
+            </div>
+            <h2 class="results-title" id="resultsTitle"></h2>
+            <p class="results-subtitle" id="resultsSubtitle"></p>
+            <div class="results-stats">
+                <div class="stat-box correct-stat">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">Correctas</div>
+                </div>
+                <div class="stat-box wrong-stat">
+                    <div class="stat-value" id="wrongCount">0</div>
+                    <div class="stat-label">Incorrectas</div>
+                </div>
+                <div class="stat-box skip-stat">
+                    <div class="stat-value" id="skipCount">0</div>
+                    <div class="stat-label">Sin responder</div>
+                </div>
+            </div>
+            <button class="btn-restart" onclick="reiniciarCuestionario()">
+                <i class="fas fa-redo"></i>
+                Intentar de Nuevo
+            </button>
+        </section>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        const preguntas = [
+            // =============================================
+            // PREGUNTAS 1-25: SELECCION SIMPLE (4 opciones, 1 correcta)
+            // =============================================
+            {
+                categoria: "Fundamentos",
+                tipo: "simple",
+                pregunta: "Cual es la definicion de base de datos segun el documento?",
+                opciones: [
+                    "Un programa que permite crear tablas en un navegador web",
+                    "Un conjunto de datos almacenados sistematicamente para su posterior uso, seleccionados bajo un criterio o contexto especifico",
+                    "Un hardware especializado para guardar archivos de texto",
+                    "Una red de computadoras que comparten informacion en tiempo real"
+                ],
+                correcta: 1,
+                explicacion: "El documento define una base de datos como un conjunto de datos almacenados sistemáticamente para su posterior uso, seleccionados bajo un criterio y/o según un contexto en específico."
+            },
+            {
+                categoria: "Fundamentos",
+                tipo: "simple",
+                pregunta: "Que ejemplo practico se utiliza en el texto para ilustrar una base de datos?",
+                opciones: [
+                    "Un archivo de Excel con ventas mensuales",
+                    "Un armario con carpetas organizadas por color",
+                    "Una biblioteca que almacena libros clasificados segun su especie o tematica",
+                    "Un disco duro externo con fotos digitales"
+                ],
+                correcta: 2,
+                explicacion: "El texto utiliza el ejemplo de una biblioteca, la cual almacena libros clasificados según su especie o temática y son almacenados para su posterior uso."
+            },
+            {
+                categoria: "Fundamentos",
+                tipo: "simple",
+                pregunta: "Que describe el aspecto Temporal en la informacion geografica?",
+                opciones: [
+                    "La delimitacion del posicionamiento en el espacio de los objetos geograficos",
+                    "Las caracteristicas o datos relacionados a una localizacion geografica",
+                    "La temporalidad de la obtencion de informacion y los cambios ocurridos en el transcurso del tiempo",
+                    "La clasificacion tematica de los elementos geograficos"
+                ],
+                correcta: 2,
+                explicacion: "El aspecto Temporal describe la temporalidad de la obtención de información de cada elemento y/o los cambios ocurridos en el transcurso del tiempo."
+            },
+            {
+                categoria: "Fundamentos",
+                tipo: "simple",
+                pregunta: "Cual es el objetivo general de un Sistema Gestor de Bases de Datos segun el documento?",
+                opciones: [
+                    "Disenar interfaces graficas para los usuarios finales",
+                    "Almacenar informacion y brindar a los usuarios la facultad de recuperar y actualizar esa informacion segun sea requerido",
+                    "Compilar programas en diferentes lenguajes de programacion",
+                    "Proteger el hardware contra ataques informaticos"
+                ],
+                correcta: 1,
+                explicacion: "El SGBD es un sistema computarizado cuyo objetivo general es almacenar información y brindar a los usuarios la facultad de recuperar y actualizar esa información según sea requerido."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "Que se expresa en el esquema logico de una base de datos?",
+                opciones: [
+                    "El equipamiento fisico necesario para el almacenamiento",
+                    "Las restricciones de integridad, las vistas y las tablas correspondientes a la informacion almacenada",
+                    "Los nombres de los usuarios autorizados del sistema",
+                    "El presupuesto asignado al proyecto de base de datos"
+                ],
+                correcta: 1,
+                explicacion: "En el esquema lógico se expresan las restricciones lógicas aplicadas a los datos, como las restricciones de integridad, las vistas y las tablas correspondientes."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "En que consiste el esquema fisico de una base de datos?",
+                opciones: [
+                    "En la manera en la que se almacenan los datos de manera fisica y el equipamiento necesario",
+                    "En la representacion grafica de las entidades y relaciones",
+                    "En las restricciones logicas aplicadas a los datos",
+                    "En el diseno de las interfaces de usuario"
+                ],
+                correcta: 0,
+                explicacion: "El esquema físico es la manera en la que se almacenan los datos de manera física, incluyendo el equipamiento necesario para el funcionamiento del software."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "Cuando se presenta una relacion uno a uno segun el documento?",
+                opciones: [
+                    "Cuando un registro de una entidad se relaciona con muchas entradas de otra tabla",
+                    "Cuando varias entidades de una tabla se asocian con multiples entidades de otra",
+                    "Cuando hay una unica instancia de la Entidad 1 para cada instancia de la Entidad 2",
+                    "Cuando una tabla se relaciona consigo misma a traves de dos nombres"
+                ],
+                correcta: 2,
+                explicacion: "La relación uno a uno se presenta cuando hay una única instancia de la Entidad 1 para cada instancia de la Entidad 2, y es la mejor opción para combinar datos de dos tablas en una sola."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "Que caracteriza a una relacion varios a varios segun el texto?",
+                opciones: [
+                    "Una unica instancia de la Entidad 1 para cada instancia de la Entidad 2",
+                    "Un registro de una entidad se relaciona con muchas entradas de otra tabla",
+                    "Una tabla se relaciona consigo misma a traves de dos nombres",
+                    "Varias entidades de una tabla se relacionan o asocian con multiples entidades de otra tabla"
+                ],
+                correcta: 3,
+                explicacion: "En la relación varios a varios, varias entidades de una tabla se relacionan o asocian con múltiples entidades de otra tabla."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "Como se identifica una relacion recursiva segun el documento?",
+                opciones: [
+                    "Cuando una entidad se relaciona con otra entidad diferente",
+                    "Cuando una tabla se relaciona consigo misma",
+                    "Cuando se elimina una entidad y no se pierden datos",
+                    "Cuando dos entidades comparten el mismo identificador"
+                ],
+                correcta: 1,
+                explicacion: "La relación recursiva se nota cuando una tabla se relaciona consigo misma, es decir, cuando una entidad puede relacionarse a través de dos nombres o recursos."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "simple",
+                pregunta: "Para que sirve aplicar normalizacion en un esquema de base de datos?",
+                opciones: [
+                    "Para eliminar todas las tablas del esquema",
+                    "Para que las tablas sean estructuradas de manera correcta, evitando combinacion inadecuada de datos",
+                    "Para acelerar las consultas eliminando los indices",
+                    "Para convertir el esquema logico en fisico automaticamente"
+                ],
+                correcta: 1,
+                explicacion: "La normalización permite que las tablas sean estructuradas de manera correcta, evitando que haya una combinación inadecuada de datos."
+            },
+            {
+                categoria: "SGBD",
+                tipo: "simple",
+                pregunta: "Que ventaja tiene el SGBD sobre una hoja de calculo respecto al almacenamiento segun el texto?",
+                opciones: [
+                    "El SGBD muestra toda la informacion en pantalla de forma predeterminada",
+                    "El almacenamiento en el SGBD se hace de forma eficiente aunque oculta para el usuario",
+                    "La hoja de calculo almacena los datos de forma mas eficiente",
+                    "No existe ninguna diferencia en el almacenamiento entre ambos"
+                ],
+                correcta: 1,
+                explicacion: "El almacenamiento de los datos en el SGBD se hace de forma eficiente aunque oculta para el usuario y normalmente tiene poco que ver con la estructura con la que los datos se presentan."
+            },
+            {
+                categoria: "SGBD",
+                tipo: "simple",
+                pregunta: "Que modelo hibrido se menciona en el documento ademas del relacional y el orientado a objetos?",
+                opciones: [
+                    "Modelo Jerarquico-Relacional",
+                    "Modelo Objeto-Relacional (modelo OR)",
+                    "Modelo Red-Relacional",
+                    "Modelo Temporal-Espacial"
+                ],
+                correcta: 1,
+                explicacion: "El documento menciona dos grandes modelos (relacional y orientado a objetos) y un modelo híbrido denominado modelo Objeto-Relacional (modelo OR)."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Para que se utilizan los modelos conceptuales en el diseno de bases de datos?",
+                opciones: [
+                    "Para representar la realidad a un alto nivel de abstraccion",
+                    "Para definir la estructura fisica de almacenamiento",
+                    "Para escribir el codigo fuente de la aplicacion",
+                    "Para configurar los permisos de los usuarios"
+                ],
+                correcta: 0,
+                explicacion: "Los modelos conceptuales se utilizan para representar la realidad a un alto nivel de abstracción, logrando una descripción fácil de entender."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Que significa la cualidad de Expresividad en los modelos conceptuales?",
+                opciones: [
+                    "Deben tener suficientes conceptos para expresar perfectamente la realidad",
+                    "Deben ser simples para que los esquemas sean faciles de entender",
+                    "Cada concepto debe tener un significado distinto",
+                    "Todos los conceptos deben tener una interpretacion unica y precisa"
+                ],
+                correcta: 0,
+                explicacion: "La Expresividad significa que los modelos conceptuales deben tener suficientes conceptos para expresar perfectamente la realidad."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Como se denomina el nivel mas alto en la representacion del modelo jerarquico?",
+                opciones: [
+                    "Nodo principal",
+                    "Hoja",
+                    "Raiz",
+                    "Tronco"
+                ],
+                correcta: 2,
+                explicacion: "El nivel más alto del árbol en el modelo jerárquico se denomina raíz, y cada nodo representa un registro con sus correspondientes campos."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Que limitacion presenta el modelo jerarquico respecto al acceso a los datos?",
+                opciones: [
+                    "Permite acceder a cualquier segmento directamente sin restricciones",
+                    "Para acceder a cualquier segmento es necesario comenzar por el segmento raiz",
+                    "No permite almacenar mas de diez registros por nivel",
+                    "Requiere conexion a internet para funcionar correctamente"
+                ],
+                correcta: 1,
+                explicacion: "En el modelo jerárquico, para acceder a cualquier segmento es necesario comenzar por el segmento raíz y recorrer el árbol en el orden designado."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Que representa el tipo de registro en el modelo de red?",
+                opciones: [
+                    "Un campo de datos dentro de un registro",
+                    "Un nodo",
+                    "Una conexion entre dos tablas",
+                    "Un atributo compuesto"
+                ],
+                correcta: 1,
+                explicacion: "En el modelo de red, el tipo de registro representa un nodo. Los otros conceptos básicos son el elemento (campo de datos) y el agregado de datos."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "simple",
+                pregunta: "Que elemento principal utiliza el modelo relacional para representar la informacion?",
+                opciones: [
+                    "Arboles invertidos",
+                    "Nodos conectados por lineas",
+                    "Tablas bidimensionales",
+                    "Ovalos conectados por flechas"
+                ],
+                correcta: 2,
+                explicacion: "El modelo relacional es el más utilizado actualmente ya que utiliza tablas bidimensionales para la representación lógica de los datos y sus relaciones."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Quien introdujo el modelo entidad-relacion y en que año segun el documento?",
+                opciones: [
+                    "Edgar F. Codd en 1970",
+                    "Peter Chan en 1976",
+                    "James Martin en 1980",
+                    "Chen Peter en 1972"
+                ],
+                correcta: 1,
+                explicacion: "El modelo entidad-relación fue introducido por Peter Chan en 1976, según lo establecido explícitamente en el documento."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Que es una entidad fuerte segun el documento?",
+                opciones: [
+                    "Una entidad que tiene mas de diez atributos",
+                    "Una entidad que no es debil, es decir, que puede ser identificada univocamente",
+                    "Una entidad que siempre participa en todas las relaciones",
+                    "Una entidad que pertenece al nivel mas alto del esquema"
+                ],
+                correcta: 1,
+                explicacion: "Una entidad fuerte (también conocida como entidad regular) es aquella que no es débil, es decir, que sí puede ser identificada unívocamente por sus atributos."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Como se representan graficamente las entidades en el modelo E-R?",
+                opciones: [
+                    "Mediante rombos",
+                    "Mediante ovalos",
+                    "Mediante rectangulos",
+                    "Mediante triangulos"
+                ],
+                correcta: 2,
+                explicacion: "Las entidades se representan gráficamente mediante rectángulos y su nombre aparece en el interior."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Que figura geometrica se utiliza para representar las relaciones en el diagrama E-R?",
+                opciones: [
+                    "Rectangulos",
+                    "Ovalos",
+                    "Triangulos",
+                    "Rombos"
+                ],
+                correcta: 3,
+                explicacion: "Las relaciones se representan gráficamente mediante rombos y su nombre aparece en el interior del mismo."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Que es un atributo simple segun el documento?",
+                opciones: [
+                    "Un atributo que tiene un solo componente que no se puede dividir en partes mas pequenas con significado propio",
+                    "Un atributo con varios componentes cada uno con significado propio",
+                    "Un atributo que se calcula a partir de otros atributos",
+                    "Un atributo que puede tener varios valores para cada ocurrencia"
+                ],
+                correcta: 0,
+                explicacion: "Un atributo simple es un atributo que tiene un solo componente, que no se puede dividir en partes más pequeñas que tengan un significado propio."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Que es un atributo polivalente segun el texto?",
+                opciones: [
+                    "Un atributo que tiene un solo valor para cada ocurrencia de la entidad",
+                    "Un atributo que tiene varios valores para cada ocurrencia de la entidad o relacion",
+                    "Un atributo que se hereda de una entidad padre",
+                    "Un atributo que siempre debe tener un valor nulo"
+                ],
+                correcta: 1,
+                explicacion: "Un atributo polivalente (también denominado multivaluado) es aquel que tiene varios valores para cada ocurrencia de la entidad o relación a la que pertenece."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "simple",
+                pregunta: "Que es un identificador de una entidad segun el documento?",
+                opciones: [
+                    "Un atributo o conjunto de atributos que determina de modo unico cada ocurrencia de esa entidad",
+                    "El nombre de la tabla en la base de datos fisica",
+                    "La contrasena de acceso al sistema gestor",
+                    "El tipo de dato asignado a un atributo especifico"
+                ],
+                correcta: 0,
+                explicacion: "Un identificador de una entidad es un atributo o conjunto de atributos que determina de modo único cada ocurrencia de esa entidad."
+            },
+
+            // =============================================
+            // PREGUNTAS 26-50: SELECCION MULTIPLE (5 opciones, 2 correctas)
+            // =============================================
+            {
+                categoria: "Fundamentos",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS atributos fundamentales de la informacion geografica que se mencionan en el texto:",
+                opciones: [
+                    "Aspecto Espacial: delimitacion del posicionamiento en el espacio de cada objeto geografico",
+                    "Aspecto Tematico: caracteristicas o datos relacionadas a una localizacion o elemento geografico",
+                    "Aspecto Estructural: organizacion interna de los datos dentro del sistema",
+                    "Aspecto Operativo: procedimientos de mantenimiento de la base de datos",
+                    "Aspecto Funcional: tareas que realizan los usuarios sobre la informacion"
+                ],
+                correcta: [0, 1],
+                explicacion: "Los tres atributos fundamentales son Espacial, Temático y Temporal. El Espacial define el posicionamiento, el Temático las características relacionadas a una localización, y el Temporal la temporalidad de la información."
+            },
+            {
+                categoria: "Esquemas",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS fases que se mencionan en el documento para realizar un esquema de base de datos:",
+                opciones: [
+                    "Analisis de los requisitos: identificar el proposito y los tipos de datos a incluir",
+                    "Compilacion de codigo fuente: generar el ejecutable del sistema",
+                    "Estructura: organizar los datos en tablas con filas y columnas",
+                    "Configuracion de red: establecer las conexiones entre servidores",
+                    "Instalacion de software: preparar el sistema operativo"
+                ],
+                correcta: [0, 2],
+                explicacion: "Las fases mencionadas son: Análisis de los requisitos, Estructura, Relaciones entre las entidades y Normalización. La compilación de código, configuración de red e instalación de software no se mencionan."
+            },
+            {
+                categoria: "SGBD",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS ventajas del SGBD sobre un programa de hoja de calculo segun el documento:",
+                opciones: [
+                    "El metodo de almacenamiento y el programa servidor son independientes del programa cliente",
+                    "El almacenamiento se hace de forma eficiente aunque oculta para el usuario",
+                    "Permite visualizar toda la informacion de forma predeterminada sin consultas",
+                    "Es mas facil de usar para usuarios sin ningun tipo de experiencia",
+                    "No requiere ningun tipo de mantenimiento tecnico"
+                ],
+                correcta: [0, 1],
+                explicacion: "El SGBD permite la independencia cliente-servidor y un almacenamiento eficiente aunque oculto. Las hojas de cálculo priman la visualización de toda la información, mientras que el SGBD permite consultas complejas optimizadas."
+            },
+            {
+                categoria: "SGBD",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS pasos que implica el diseno de una base de datos segun el documento:",
+                opciones: [
+                    "Modelo conceptual",
+                    "Extraccion y limpieza de datos",
+                    "Modelo logico",
+                    "Modelo estadistico de prediccion",
+                    "Modelo de negociacion con proveedores"
+                ],
+                correcta: [0, 2],
+                explicacion: "El diseño de una base de datos implica tres pasos: modelo conceptual, modelo lógico y modelo digital o implementación física de la base de datos."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS cualidades que deben poseer los modelos conceptuales segun el texto:",
+                opciones: [
+                    "Expresividad: tener suficientes conceptos para expresar perfectamente la realidad",
+                    "Complejidad: ser lo mas complicado posible para abarcar todos los detalles",
+                    "Simplicidad: ser simples para que los esquemas sean faciles de entender",
+                    "Redundancia: repetir conceptos para asegurar la comprension",
+                    "Ambiguedad: permitir multiples interpretaciones de cada concepto"
+                ],
+                correcta: [0, 2],
+                explicacion: "Los modelos conceptuales deben poseer Expresividad, Simplicidad, Minimalidad y Formalidad. La complejidad, redundancia y ambigüedad son opuestas a estas cualidades."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS limitaciones del modelo jerarquico mencionadas en el documento:",
+                opciones: [
+                    "No se admiten relaciones N:M",
+                    "Un segmento hijo no puede tener mas de un padre",
+                    "No permite almacenar datos de tipo numerico",
+                    "Solo funciona correctamente con bases de datos de menos de 100 registros",
+                    "No permite representar relaciones uno a varios"
+                ],
+                correcta: [0, 1],
+                explicacion: "El modelo jerárquico tiene varias limitaciones: no se admiten relaciones N:M, un hijo no puede tener más de un padre, no se permiten más de una relación entre dos segmentos, y se debe acceder siempre desde la raíz."
+            },
+            {
+                categoria: "Modelos",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS caracteristicas del modelo relacional segun el documento:",
+                opciones: [
+                    "Puede ser entendido y usado por cualquier usuario",
+                    "Los usuarios no necesitan saber donde se encuentran los datos fisicamente",
+                    "Requiere conocimientos avanzados de programacion para su uso",
+                    "Solo funciona en sistemas operativos basados en Linux",
+                    "No permite ampliar el esquema conceptual sin reescribir las aplicaciones"
+                ],
+                correcta: [0, 1],
+                explicacion: "El modelo relacional puede ser entendido por cualquier usuario, permite ampliar el esquema sin modificar aplicaciones, y los usuarios no necesitan conocer la ubicación física de los datos."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS tipos de entidades mencionados en el modelo E-R segun el documento:",
+                opciones: [
+                    "Tangibles: objetos fisicos que podemos ver, tocar o sentir",
+                    "Virtuales: entidades que solo existen en simulations por computadora",
+                    "Intangibles: eventos u objetos conceptuales que no podemos ver pero sabemos que existen",
+                    "Temporales: entidades que desaparecen despues de un tiempo determinado",
+                    "Transitorias: entidades que se crean y eliminan en cada sesion"
+                ],
+                correcta: [0, 2],
+                explicacion: "Las entidades pueden ser Tangibles (objetos físicos que podemos ver, tocar o sentir) e Intangibles (eventos u objetos conceptuales que no podemos visualizar o tocar pero sabemos que existen)."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS clasificaciones de atributos segun el documento:",
+                opciones: [
+                    "Simples o compuestos",
+                    "Fijos o variables",
+                    "Monovalentes o polivalentes",
+                    "Primarios o secundarios",
+                    "Publicos o privados"
+                ],
+                correcta: [0, 2],
+                explicacion: "Los atributos pueden clasificarse en simples o compuestos, y en monovalentes o polivalentes. También existen los atributos derivados como otra categoría."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS condiciones que debe cumplir un identificador de una entidad:",
+                opciones: [
+                    "No pueden existir dos ocurrencias de la entidad con el mismo valor del identificador",
+                    "Si se omite cualquier atributo del identificador, la primera condicion deja de cumplirse",
+                    "Debe estar compuesto por al menos tres atributos obligatoriamente",
+                    "Debe ser siempre de tipo numerico entero",
+                    "No puede ser compartido entre diferentes tablas del esquema"
+                ],
+                correcta: [0, 1],
+                explicacion: "Un identificador debe cumplir: 1) No pueden existir dos ocurrencias con el mismo valor, y 2) Si se omite cualquier atributo del identificador, la condición anterior deja de cumplirse."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS tipos de clasificacion de las jerarquias de generalizacion segun el documento:",
+                opciones: [
+                    "Total o parcial",
+                    "Horizontal o vertical",
+                    "Exclusiva o superpuesta",
+                    "Simple o compuesta",
+                    "Abierta o cerrada"
+                ],
+                correcta: [0, 2],
+                explicacion: "Cada jerarquía es total o parcial, y exclusiva o superpuesta. Total si toda ocurrencia corresponde a una subentidad, parcial si alguna no. Exclusiva si corresponde a lo sumo a una subentidad, superpuesta si puede corresponder a varias."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS tipos de correspondencia de cardinalidades en relaciones binarias mencionados:",
+                opciones: [
+                    "Uno a uno",
+                    "Muchos a ninguno",
+                    "Uno a varios",
+                    "Todos a todos",
+                    "Interno a externo"
+                ],
+                correcta: [0, 2],
+                explicacion: "La correspondencia de cardinalidades puede ser: uno a uno, uno a varios, varios a uno y varios a varios. 'Muchos a ninguno', 'todos a todos' e 'interno a externo' no se mencionan."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS tipos de claves mencionados en el documento:",
+                opciones: [
+                    "Superclave: subconjunto de atributos que permite distinguir univocamente cada entidad",
+                    "Clave externa: clave que pertenece a una tabla diferente",
+                    "Clave candidata: superclave que deja de serlo si se remueve uno de sus atributos",
+                    "Clave temporal: clave que cambia de valor periodicamente",
+                    "Clave de sesion: clave generada al iniciar el sistema"
+                ],
+                correcta: [0, 2],
+                explicacion: "Los tipos de claves mencionados son: Superclave, Clave candidata y Clave primaria. La clave externa, temporal y de sesión no se mencionan en el documento."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS pasos de la tecnica de modelado con diagramas E-R segun el documento:",
+                opciones: [
+                    "Hacer una lista de los sustantivos y verbos que aparecen en la descripcion textual",
+                    "Instalar el software de modelado en el servidor principal",
+                    "Los sustantivos son posibles entidades o atributos",
+                    "Generar el codigo SQL automaticamente a partir del diagrama",
+                    "Eliminar todas las relaciones del diagrama para simplificarlo"
+                ],
+                correcta: [0, 2],
+                explicacion: "La técnica consiste en: partir de una descripción textual, hacer lista de sustantivos (posibles entidades o atributos) y verbos (posibles relaciones), analizar frases para cardinalidad, y elaborar el diagrama."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS tareas que se realizan en el diseno conceptual segun el texto:",
+                opciones: [
+                    "Identificar las entidades",
+                    "Configurar el servidor de base de datos",
+                    "Identificar las relaciones",
+                    "Asignar contrasenas de acceso a los usuarios",
+                    "Compilar el codigo fuente de la aplicacion"
+                ],
+                correcta: [0, 2],
+                explicacion: "Las tareas del diseño conceptual incluyen: identificar entidades, identificar relaciones, identificar atributos, determinar dominios, determinar identificadores, determinar jerarquías, dibujar el diagrama y revisar con el usuario."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS formas de identificar entidades mencionadas en el documento:",
+                opciones: [
+                    "Buscar nombres o sintagmas nominales en las especificaciones de requisitos",
+                    "Buscar aquellos objetos que existen por si mismos",
+                    "Generar numeros aleatorios como identificadores provisionales",
+                    "Copiar entidades de bases de datos anteriores sin analisis",
+                    "Ordenar alfabeticamente todos los documentos fisicos de la empresa"
+                ],
+                correcta: [0, 1],
+                explicacion: "Se pueden identificar entidades buscando nombres en las especificaciones de requisitos y buscando aquellos objetos que existen por sí mismos (como 'empleado', que existe sepamos o no sus datos)."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS acciones que se realizan al identificar relaciones en el diseno conceptual:",
+                opciones: [
+                    "Buscar expresiones verbales en las especificaciones como 'oficina tiene empleados'",
+                    "Determinar la cardinalidad minima y maxima de cada entidad en cada relacion",
+                    "Eliminar todas las relaciones binarias para simplificar el esquema",
+                    "Asignar un numero aleatorio unico a cada relacion encontrada",
+                    "Convertir obligatoriamente todas las relaciones a tipo recursivo"
+                ],
+                correcta: [0, 1],
+                explicacion: "Al identificar relaciones se buscan expresiones verbales en las especificaciones y se determina la cardinalidad mínima y máxima con la que participa cada entidad en cada relación."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS consideraciones que se deben tener al identificar atributos segun el documento:",
+                opciones: [
+                    "Determinar si los atributos son simples o compuestos",
+                    "Identificar los atributos derivados o calculados",
+                    "Verificar si los atributos estan ordenados alfabeticamente",
+                    "Comprobar si cada atributo tiene mas de 50 caracteres",
+                    "Confirmar si los atributos comienzan con letra mayuscula"
+                ],
+                correcta: [0, 1],
+                explicacion: "Al identificar atributos se debe considerar si son simples o compuestos, y también identificar los atributos derivados o calculados cuyo valor se puede obtener a partir de otros atributos."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS informaciones que se deben anotar de cada atributo en el diccionario de datos:",
+                opciones: [
+                    "Nombre y descripcion del atributo",
+                    "Alias o sinonimos por los que se conoce al atributo",
+                    "El numero de veces que el atributo se consulta diariamente",
+                    "La fecha exacta de creacion del atributo por el diseador",
+                    "El nombre completo del programador que lo diseno"
+                ],
+                correcta: [0, 1],
+                explicacion: "De cada atributo se anota: nombre y descripción, alias o sinónimos, tipo de dato y longitud, valores por defecto, si admite nulos, si es compuesto, si es derivado y si es multievaluado."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS formas de determinar si una entidad es fuerte o debil segun los identificadores:",
+                opciones: [
+                    "Si una entidad tiene al menos un identificador, es fuerte",
+                    "Si una entidad no tiene atributos que le sirvan de identificador, es debil",
+                    "Si tiene mas de cinco atributos, se considera fuerte",
+                    "Si participa en mas de tres relaciones, se clasifica como debil",
+                    "Si su nombre tiene mas de diez caracteres, se considera fuerte"
+                ],
+                correcta: [0, 1],
+                explicacion: "Si una entidad tiene al menos un identificador es fuerte (también llamada padre, propietaria o dominante). Si no tiene atributos que le sirvan de identificador es débil (hijo, dependiente o subordinada)."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS casos considerados para determinar la clave primaria de un conjunto de relaciones:",
+                opciones: [
+                    "R NO tiene atributos asociados: se usa la union de las claves primarias de todas las entidades participantes",
+                    "R tiene atributos asociados: se usa la union de los atributos asociados y las claves primarias de todas las entidades participantes",
+                    "R tiene exactamente un atributo: se usa ese atributo directamente",
+                    "R fue creada antes del ano 2000: se usa un metodo diferente",
+                    "R pertenece a un esquema temporal: no requiere clave primaria"
+                ],
+                correcta: [0, 1],
+                explicacion: "Si R NO tiene atributos asociados, la clave primaria es la unión de las claves primarias de todos los participantes. Si R tiene atributos asociados, se une esos atributos con las claves primarias de los participantes."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS casos para clave primaria en relaciones binarias segun sus cardinalidades:",
+                opciones: [
+                    "R es de muchos a uno de A a B: se toma solo la clave primaria de A",
+                    "R es de uno a muchos de A a B: se toma solo la clave primaria de B",
+                    "R tiene mas de diez entidades participantes: se crea una clave artificial",
+                    "R fue creada por un administrador: se usa su clave personal",
+                    "R no tiene cardinalidad definida: se asigna una clave por defecto"
+                ],
+                correcta: [0, 1],
+                explicacion: "Para relaciones binarias: si es muchos a uno de A a B, se toma la clave de A; si es uno a muchos de A a B, se toma la clave de B; si es uno a uno, se toma cualquiera de las dos."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS tipos de trampas que pueden encontrarse en los esquemas conceptuales segun el documento:",
+                opciones: [
+                    "El camino entre algunas ocurrencias de entidades es ambiguo",
+                    "Se produce una perdida de informacion porque el camino entre entidades no existe para algunas ocurrencias",
+                    "Todas las entidades del esquema tienen exactamente el mismo nombre",
+                    "El diagrama no utiliza suficientes colores para diferenciar las entidades",
+                    "Los atributos estan ordenados alfabeticamente de forma incorrecta"
+                ],
+                correcta: [0, 1],
+                explicacion: "Las trampas incluyen: caminos ambiguos entre ocurrencias (se resuelve reestructurando) y pérdida de información porque el camino no existe para algunas ocurrencias (se resuelve introduciendo la relación faltante)."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione los DOS conceptos que se anadieron al modelo E-R original para formar el modelo extendido:",
+                opciones: [
+                    "Atributos compuestos",
+                    "Jerarquias de generalizacion",
+                    "Claves de encriptacion para seguridad",
+                    "Protocolos de comunicacion de red",
+                    "Interfaces de usuario graficas integradas"
+                ],
+                correcta: [0, 1],
+                explicacion: "Originalmente el modelo E-R solo incluía entidad, relación y atributo. Más tarde se añadieron los atributos compuestos y las jerarquías de generalización, formando el modelo E-R extendido."
+            },
+            {
+                categoria: "Modelo E-R",
+                tipo: "multiple",
+                pregunta: "Seleccione las DOS informaciones que se deben anotar en el diccionario de datos al identificar entidades:",
+                opciones: [
+                    "Los nombres de las entidades y sus descripciones",
+                    "El numero aproximado de ocurrencias de cada entidad",
+                    "Las contrasenas de acceso asignadas a cada entidad",
+                    "El color especifico asignado a cada entidad en el diagrama",
+                    "La fecha de nacimiento del diseador del esquema"
+                ],
+                correcta: [0, 1],
+                explicacion: "Al identificar entidades se anotan en el diccionario de datos: los nombres y descripciones, alias o sinónimos, y cuando sea posible el número aproximado de ocurrencias de cada entidad."
+            }
+        ];
+
+        let respuestas = new Array(preguntas.length).fill(null);
+        let multiSelected = {};
+        let contestadas = 0;
+        let finalizado = false;
+
+        function renderizarPreguntas() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            preguntas.forEach((p, i) => {
+                const letras = ['A', 'B', 'C', 'D', 'E'];
+                const card = document.createElement('article');
+                card.className = 'question-card';
+                card.id = `q${i}`;
+                card.style.animationDelay = `${i * 0.04}s`;
+
+                let opcionesHTML = p.opciones.map((op, j) => `
+                    <button class="option-btn" id="opt-${i}-${j}" onclick="seleccionarOpcion(${i}, ${j})" aria-label="Opcion ${letras[j]}: ${op}">
+                        <span class="option-letter">${letras[j]}</span>
+                        <span class="option-text">${op}</span>
+                    </button>
+                `).join('');
+
+                let multiBadge = p.tipo === 'multiple' ? '<span class="multi-badge"><i class="fas fa-check-double" style="margin-right:4px;font-size:0.6rem"></i> 2 correctas</span>' : '';
+                let confirmBtn = p.tipo === 'multiple' ? `<button class="confirm-btn" id="confirm-${i}" onclick="confirmarMultiple(${i})"><i class="fas fa-check"></i> Confirmar respuesta</button>` : '';
+
+                card.innerHTML = `
+                    <div style="margin-bottom: 12px;">
+                        <span class="question-number">${String(i + 1).padStart(2, '0')}</span>
+                        <span class="question-category">${p.categoria}</span>
+                        ${multiBadge}
+                    </div>
+                    <p class="question-text">${p.pregunta}</p>
+                    <div class="options-list">${opcionesHTML}</div>
+                    ${confirmBtn}
+                    <div class="feedback" id="feedback-${i}"></div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function seleccionarOpcion(qIndex, oIndex) {
+            if (finalizado) return;
+            if (respuestas[qIndex] !== null) return;
+
+            const p = preguntas[qIndex];
+
+            if (p.tipo === 'simple') {
+                respuestas[qIndex] = oIndex;
+                contestadas++;
+
+                const esCorrecta = oIndex === p.correcta;
+                const card = document.getElementById(`q${qIndex}`);
+
+                for (let j = 0; j < p.opciones.length; j++) {
+                    const btn = document.getElementById(`opt-${qIndex}-${j}`);
+                    btn.classList.add('disabled');
+                    if (j === p.correcta) btn.classList.add('correct');
+                    if (j === oIndex && !esCorrecta) btn.classList.add('wrong');
+                }
+
+                card.classList.add(esCorrecta ? 'answered-correct' : 'answered-wrong');
+
+                const fb = document.getElementById(`feedback-${qIndex}`);
+                fb.className = `feedback show ${esCorrecta ? 'correct-feedback' : 'wrong-feedback'}`;
+                fb.innerHTML = esCorrecta
+                    ? `<i class="fas fa-check-circle"></i> Correcto. ${p.explicacion}`
+                    : `<i class="fas fa-times-circle"></i> Incorrecto. ${p.explicacion}`;
+
+                actualizarProgreso();
+
+            } else if (p.tipo === 'multiple') {
+                if (!multiSelected[qIndex]) multiSelected[qIndex] = [];
+
+                const idx = multiSelected[qIndex].indexOf(oIndex);
+                const btn = document.getElementById(`opt-${qIndex}-${oIndex}`);
+
+                if (idx > -1) {
+                    multiSelected[qIndex].splice(idx, 1);
+                    btn.classList.remove('selected');
+                } else {
+                    multiSelected[qIndex].push(oIndex);
+                    btn.classList.add('selected');
+                }
+
+                const confirmBtn = document.getElementById(`confirm-${qIndex}`);
+                if (multiSelected[qIndex].length > 0) {
+                    confirmBtn.classList.add('show');
+                } else {
+                    confirmBtn.classList.remove('show');
+                }
+            }
+        }
+
+        function confirmarMultiple(qIndex) {
+            if (finalizado) return;
+            if (respuestas[qIndex] !== null) return;
+
+            const p = preguntas[qIndex];
+            const seleccionadas = multiSelected[qIndex] || [];
+
+            if (seleccionadas.length === 0) return;
+
+            respuestas[qIndex] = seleccionadas.slice().sort();
+            contestadas++;
+
+            const correctas = p.correcta.slice().sort();
+            const esCorrecta = JSON.stringify(respuestas[qIndex]) === JSON.stringify(correctas);
+            const card = document.getElementById(`q${qIndex}`);
+
+            for (let j = 0; j < p.opciones.length; j++) {
+                const btn = document.getElementById(`opt-${qIndex}-${j}`);
+                btn.classList.add('disabled');
+                btn.classList.remove('selected');
+                if (correctas.includes(j)) {
+                    btn.classList.add('correct');
+                }
+                if (seleccionadas.includes(j) && !correctas.includes(j)) {
+                    btn.classList.add('wrong');
+                }
+            }
+
+            document.getElementById(`confirm-${qIndex}`).classList.remove('show');
+            document.getElementById(`confirm-${qIndex}`).style.display = 'none';
+
+            card.classList.add(esCorrecta ? 'answered-correct' : 'answered-wrong');
+
+            const fb = document.getElementById(`feedback-${qIndex}`);
+            fb.className = `feedback show ${esCorrecta ? 'correct-feedback' : 'wrong-feedback'}`;
+            fb.innerHTML = esCorrecta
+                ? `<i class="fas fa-check-circle"></i> Correcto. ${p.explicacion}`
+                : `<i class="fas fa-times-circle"></i> Incorrecto. ${p.explicacion}`;
+
+            actualizarProgreso();
+        }
+
+        function actualizarProgreso() {
+            const total = preguntas.length;
+            const pct = (contestadas / total) * 100;
+            const fill = document.getElementById('progressFill');
+            const text = document.getElementById('progressText');
+
+            fill.style.width = pct + '%';
+            fill.classList.toggle('active', contestadas > 0 && contestadas < total);
+            text.textContent = `${contestadas} / ${total}`;
+        }
+
+        function finalizarCuestionario() {
+            if (contestadas < preguntas.length) {
+                const sinResponder = preguntas.length - contestadas;
+                mostrarToast(`Faltan ${sinResponder} pregunta${sinResponder > 1 ? 's' : ''} por responder.`);
+                for (let i = 0; i < preguntas.length; i++) {
+                    if (respuestas[i] === null) {
+                        document.getElementById(`q${i}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        break;
+                    }
+                }
+                return;
+            }
+
+            finalizado = true;
+            document.getElementById('submitSection').style.display = 'none';
+
+            let correctas = 0;
+            let incorrectas = 0;
+
+            respuestas.forEach((r, i) => {
+                const p = preguntas[i];
+                if (p.tipo === 'simple') {
+                    if (r === p.correcta) correctas++;
+                    else incorrectas++;
+                } else {
+                    const correctasArr = p.correcta.slice().sort();
+                    if (JSON.stringify(r.slice().sort()) === JSON.stringify(correctasArr)) correctas++;
+                    else incorrectas++;
+                }
+            });
+
+            const pct = Math.round((correctas / preguntas.length) * 100);
+
+            const panel = document.getElementById('resultsPanel');
+            panel.classList.add('show');
+
+            setTimeout(() => {
+                const circle = document.getElementById('scoreCircle');
+                const circumference = 2 * Math.PI * 65;
+                const offset = circumference - (pct / 100) * circumference;
+
+                let color = '#ff4d6a';
+                if (pct >= 70) color = '#00e89d';
+                else if (pct >= 50) color = '#ffb84d';
+
+                circle.style.stroke = color;
+                circle.style.strokeDashoffset = offset;
+            }, 200);
+
+            document.getElementById('scoreNum').textContent = pct + '%';
+            document.getElementById('scoreNum').style.color = pct >= 70 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--error)';
+            document.getElementById('correctCount').textContent = correctas;
+            document.getElementById('wrongCount').textContent = incorrectas;
+            document.getElementById('skipCount').textContent = 0;
+
+            const title = document.getElementById('resultsTitle');
+            const subtitle = document.getElementById('resultsSubtitle');
+
+            if (pct >= 90) {
+                title.textContent = 'Excelente Desempeno';
+                subtitle.textContent = 'Dominas los fundamentos de bases de datos de manera sobresaliente.';
+            } else if (pct >= 70) {
+                title.textContent = 'Buen Resultado';
+                subtitle.textContent = 'Tienes una buena comprension de los conceptos, pero aun hay espacio para mejorar.';
+            } else if (pct >= 50) {
+                title.textContent = 'Resultado Aceptable';
+                subtitle.textContent = 'Revisa los temas donde fallaste para fortalecer tu conocimiento.';
+            } else {
+                title.textContent = 'Necesitas Repasar';
+                subtitle.textContent = 'Te recomendamos volver a leer el material y practicar nuevamente.';
+            }
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function reiniciarCuestionario() {
+            respuestas = new Array(preguntas.length).fill(null);
+            multiSelected = {};
+            contestadas = 0;
+            finalizado = false;
+
+            document.getElementById('resultsPanel').classList.remove('show');
+            document.getElementById('submitSection').style.display = 'block';
+
+            const circle = document.getElementById('scoreCircle');
+            circle.style.strokeDashoffset = 408;
+
+            actualizarProgreso();
+            renderizarPreguntas();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function mostrarToast(mensaje) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toastText');
+            text.textContent = mensaje;
+            toast.className = 'toast toast-warning show';
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        renderizarPreguntas();
+        actualizarProgreso();
+    </script>
+</body>
+</html>
